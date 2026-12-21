@@ -2,6 +2,7 @@ package services
 
 import (
 	"fmt"
+	"net/http"
 
 	"github.com/AdagaDigital/url-redirect-service/internal/config/logger"
 	"github.com/AdagaDigital/url-redirect-service/internal/domain/entities"
@@ -85,6 +86,10 @@ func (as *authService) RefreshToken(refreshToken string) (*response.LoginRespons
 
 	restErr = as.authRepository.DeleteToken(tokenId)
 	if restErr != nil {
+		if restErr.Code == http.StatusNotFound {
+			return nil, rest_err.NewUnauthorizedError("invalid token")
+		}
+
 		return nil, restErr
 	}
 

@@ -35,6 +35,7 @@ func InitRoutes(e *gin.Engine) {
 
 	auth := e.Group("/auth")
 	auth.POST("/login", middlewares.ApiKeyMiddleware(authRepository), authController.Login)
+	auth.POST("/refresh", authController.RefreshToken)
 	auth.POST("/api-key", authController.CreateApiKey)
 
 	e.GET(":uuid", linkController.Redirect)

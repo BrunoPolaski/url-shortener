@@ -22,7 +22,21 @@ func NewAuthController(as services.AuthService) controllers.AuthController {
 }
 
 func (ac *authController) RefreshToken(c *gin.Context) {
+	var body request.RefreshTokenRequest
 
+	if err := c.ShouldBindJSON(&body); err != nil {
+		restErr := rest_err.NewBadRequestError("invalid body")
+		c.AbortWithStatusJSON(restErr.Code, restErr)
+		return
+	}
+
+	response, restErr := ac.authService.RefreshToken(body.RefreshToken)
+	if restErr != nil {
+		c.AbortWithStatusJSON(restErr.Code, restErr)
+		return
+	}
+
+	c.JSON(http.StatusOK, response)
 }
 
 func (ac *authController) CreateApiKey(c *gin.Context) {
