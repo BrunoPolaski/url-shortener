@@ -2,6 +2,7 @@ package mysql
 
 import (
 	"database/sql"
+	"errors"
 	"fmt"
 
 	"github.com/AdagaDigital/url-redirect-service/internal/domain/entities"
@@ -29,6 +30,10 @@ func (lr *linkRepositoryMySQL) GetByUUID(uuid string) (string, *rest_err.RestErr
 
 	var url string
 	err = stmt.QueryRow(uuid).Scan(&url)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", rest_err.NewNotFoundError("link not found")
+	}
+
 	if err != nil {
 		return "", rest_err.NewInternalServerError(fmt.Sprintf("error when trying to query row: %s", err.Error()))
 	}
